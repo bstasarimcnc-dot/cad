@@ -1,1 +1,44 @@
+name: Derle
 
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+      - name: Derle
+        run: |
+          cmake -S . -B build
+          cmake --build build --config Release
+      - name: Paketle
+        run: |
+          mkdir dist
+          copy build\Release\BasitCAD.exe dist\
+          windeployqt --release --no-translations dist\BasitCAD.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BasitCAD-Windows
+          path: dist
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt kur
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev
+      - name: Derle
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BasitCAD-Linux
+          path: build/BasitCAD
